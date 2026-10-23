@@ -1,6 +1,6 @@
 import type { Locale } from '@/lib/i18n/config';
 
-const chineseTask = `你是负责当前客户项目的编码 Agent。请将托管的 JEVstone Decision API 接入本项目。
+const chineseTask = `你是负责当前客户项目的编码 Agent。请将托管的 JEV Store Decision API 接入本项目。
 
 先读取本站接入说明：https://jevhub.store/docs/agent.md
 再读取服务端参考代码：https://jevhub.store/docs/examples/jev-client.ts
@@ -22,7 +22,7 @@ const chineseTask = `你是负责当前客户项目的编码 Agent。请将托�
 先使用 mock fetch 和假测试占位符验证：成功答案、用量记录、缺失密钥、非重试错误、429/503重试上限、超时、响应校验、请求只含state/questions。运行项目相关测试和构建。真实调用仅在用户已自行配置服务端密钥并同意可能产生费用的验证后进行；没有完成就明确说仅模拟验证。
 
 交付：修改文件清单、无真实密钥的调用示例、服务端密钥隔离说明、测试和构建结果、未验证项。保留无关现有改动，不擅自部署。`;
-const englishTask = `You are the coding agent for this CUSTOMER application. Integrate the hosted JEVstone Decision API.
+const englishTask = `You are the coding agent for this CUSTOMER application. Integrate the hosted JEV Store Decision API.
 
 First read https://jevhub.store/docs/agent.md and https://jevhub.store/docs/examples/jev-client.ts. Human guide: https://jevhub.store/docs/quickstart.html. Guidance is currently in Chinese; translate as needed. No Skill, upstream SDK installation or GitHub lookup is required. Stop and report unreadable resources rather than guessing.
 
