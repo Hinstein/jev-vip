@@ -38,8 +38,12 @@ function preferredLocale(request: NextRequest): Locale {
   return localeFromAcceptLanguage(request.headers.get('accept-language'));
 }
 
+function isStaticDownloadPath(pathname: string) {
+  return pathname === '/dl' || pathname.startsWith('/dl/');
+}
+
 function isPageRequest(pathname: string) {
-  return !pathname.startsWith('/api/') && !pathname.includes('.');
+  return !pathname.startsWith('/api/') && !isStaticDownloadPath(pathname) && !pathname.includes('.');
 }
 
 function isApiPath(pathname: string) {
@@ -149,6 +153,9 @@ function localizedResponse(
 
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if (isStaticDownloadPath(pathname)) {
+    return NextResponse.next();
+  }
   const localeFromPath = getLocaleFromPathname(pathname);
   const locale = localeFromPath || preferredLocale(request);
   const internalPathname = localeFromPath
@@ -163,20 +170,11 @@ export async function middleware(request: NextRequest) {
   const refreshToken = request.cookies.get(NEW_API_REFRESH_COOKIE)?.value;
   const sessionId = request.cookies.get(NEW_API_SESSION_COOKIE)?.value;
 
-  // The locale-prefixed URL is rewritten to the existing route tree. Bootstrap
-  // the locale cookie once so server components can still recover the locale
-  // after Next performs that internal rewrite.
-  const localeCookie = request.cookies.get(localeCookieName)?.value;
-  if (
-    localeFromPath &&
-    !isApiPath(internalPathname) &&
-    localeCookie !== locale
-  ) {
-    const response = NextResponse.redirect(
-      publicUrl(request, pathname, search)
-    );
-    return setLocaleCookie(response, locale);
-  }
+  // The locale-prefixed URL is rewritten to the internal route tree with
+  // `x-locale` and `x-jev-locale-rewrite` request headers (read by getLocale()).
+  // Do NOT self-redirect when the locale cookie is absent: cookieless clients
+  // (search crawlers, curl, privacy browsers) would loop 307 -> /en -> 307 /en.
+  // localizedResponse() still sets the locale cookie on the 200 response.
 
   const isInternalLocaleRewrite =
     request.headers.has(internalLocaleRewriteHeader);
