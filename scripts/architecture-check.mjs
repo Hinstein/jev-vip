@@ -48,7 +48,7 @@ console.log('JEV architecture invariants: PASS');
 
 
 const requiredRuntimeVersions = {
-  next: '15.5.25',
+  next: '15.5.31',
   react: '19.1.5',
   'react-dom': '19.1.5',
 };
